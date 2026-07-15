@@ -1,0 +1,11 @@
+# Virtual environments managed by uv
+.venv-*/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# OS
+.DS_Store
