@@ -2,7 +2,7 @@
 
 ## The Problem
 
-After setting up two uv-managed virtual environments (`.venv-runtime` for Jupyter, `.venv-custom-kernel` for an isolated kernel), the default **"Python 3 (ipykernel)"** kernel kept appearing in the Jupyter kernel picker — even after deleting `share/jupyter/kernels/python3/` and even after placing a placeholder file.
+After setting up two uv-managed virtual environments (`.venv-ex01-runtime` for Jupyter, `.venv-ex01-custom-kernel` for an isolated kernel), the default **"Python 3 (ipykernel)"** kernel kept appearing in the Jupyter kernel picker — even after deleting `share/jupyter/kernels/python3/` and even after placing a placeholder file.
 
 ## Investigation Steps
 
@@ -12,7 +12,7 @@ Ran `jupyter kernelspec list --json` from the runtime venv:
 
 ```json
 "python3": {
-    "resource_dir": ".venv-runtime/lib/python3.12/site-packages/ipykernel/resources"
+    "resource_dir": ".venv-ex01-runtime/lib/python3.12/site-packages/ipykernel/resources"
 }
 ```
 
@@ -25,8 +25,8 @@ Listed `ipykernel/resources/` — it only contained logo files (`logo-32x32.png`
 ### Step 3: Search all standard kernel spec directories
 
 ```bash
-find .venv-runtime -name "kernel.json"
-# Only found: .venv-runtime/share/jupyter/kernels/custom-kernel/kernel.json
+find .venv-ex01-runtime -name "kernel.json"
+# Only found: .venv-ex01-runtime/share/jupyter/kernels/custom-kernel/kernel.json
 # No python3/kernel.json anywhere!
 ```
 
@@ -94,13 +94,13 @@ if self.ensure_native_kernel and NATIVE_KERNEL_NAME not in d:
 "`not in d`" means **no file-based kernel spec named `python3` was found** in any standard search path. So the fix is to **register a file-based `python3` kernel spec** that appears in `d` before the fallback check runs.
 
 ```bash
-.venv-custom-kernel/bin/python -m ipykernel install \
-  --prefix=.venv-runtime \
+.venv-ex01-custom-kernel/bin/python -m ipykernel install \
+  --prefix=.venv-ex01-runtime \
   --name=python3 \
   --display-name="Python 3 (→ Custom Kernel)"
 ```
 
-This creates `.venv-runtime/share/jupyter/kernels/python3/kernel.json` with `argv` pointing to `.venv-custom-kernel/bin/python`. File discovery finds it first, so the native fallback never fires.
+This creates `.venv-ex01-runtime/share/jupyter/kernels/python3/kernel.json` with `argv` pointing to `.venv-ex01-custom-kernel/bin/python`. File discovery finds it first, so the native fallback never fires.
 
 ## Why Other Approaches Failed
 

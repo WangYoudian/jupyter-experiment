@@ -12,49 +12,49 @@ Replace Jupyter's default `python3` kernel with a custom kernel backed by a **di
 
 ```
 ┌───────────────────────────────────────────────────────────┐
-│  .venv-runtime/  (uv)                                     │
+│  .venv-ex01-runtime/  (uv)                                │
 │  ├─ jupyter, notebook, ipykernel                          │
 │  ├─ share/jupyter/kernels/python3       (→ custom-kernel) │
 │  └─ share/jupyter/kernels/custom-kernel (→ custom-kernel) │
 │                                                           │
-│  .venv-custom-kernel/  (uv)                               │
+│  .venv-ex01-custom-kernel/  (uv)                               │
 │  └─ ipykernel, numpy                                      │
 │     ▲ BOTH kernel specs point here via kernel.json        │
 └───────────────────────────────────────────────────────────┘
 ```
 
 🔑 **Key design choices:**
-- Kernel specs are registered **inside the runtime venv** (`--prefix=.venv-runtime`) — no global `~/Library/Jupyter/kernels/` pollution.
+- Kernel specs are registered **inside the runtime venv** (`--prefix=.venv-ex01-runtime`) — no global `~/Library/Jupyter/kernels/` pollution.
 - The `python3` kernel **overrides** ipykernel's built-in native fallback. See the notebook for the full debugging story.
 
 ## Setup steps (already done)
 
 ```bash
 # 1. Create & populate runtime venv
-uv venv .venv-runtime
-uv pip install --python .venv-runtime jupyter notebook ipykernel
+uv venv .venv-ex01-runtime
+uv pip install --python .venv-ex01-runtime jupyter notebook ipykernel
 
 # 2. Create & populate custom kernel venv
-uv venv .venv-custom-kernel
-uv pip install --python .venv-custom-kernel ipykernel numpy
+uv venv .venv-ex01-custom-kernel
+uv pip install --python .venv-ex01-custom-kernel ipykernel numpy
 
 # 3. Register custom kernel under the runtime venv
-.venv-custom-kernel/bin/python -m ipykernel install \
-  --prefix=.venv-runtime \
+.venv-ex01-custom-kernel/bin/python -m ipykernel install \
+  --prefix=.venv-ex01-runtime \
   --name=custom-kernel \
   --display-name="Python (Custom Kernel)"
 
 # 4. Override the default python3 kernel to also point to custom-kernel
 #    (This prevents ipykernel's built-in native fallback from appearing)
-.venv-custom-kernel/bin/python -m ipykernel install \
-  --prefix=.venv-runtime \
+.venv-ex01-custom-kernel/bin/python -m ipykernel install \
+  --prefix=.venv-ex01-runtime \
   --name=python3 \
   --display-name="Python 3 (→ Custom Kernel)"
 ```
 
 ## Verifying
 
-Run `.venv-runtime/bin/jupyter kernelspec list` to see both kernels. Both point to `.venv-custom-kernel/bin/python` — the native "Python 3 (ipykernel)" fallback is fully overridden.
+Run `.venv-ex01-runtime/bin/jupyter kernelspec list` to see both kernels. Both point to `.venv-ex01-custom-kernel/bin/python` — the native "Python 3 (ipykernel)" fallback is fully overridden.
 
 ## How the override works
 
